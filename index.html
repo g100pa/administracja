@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Administracja i zarządzanie</title>
+  <meta name="description" content="Nauka do sesji: pytania, fiszki, egzamin próbny. Działa offline, pytania i postęp tylko na tym urządzeniu.">
+  <meta name="theme-color" content="#F6F1E7">
+  <meta name="color-scheme" content="light">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Administracja i zarządzanie">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="format-detection" content="telephone=no">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/icon-180.png">
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="stylesheet" href="app.css">
+  <script>/* Logo tylko przy uruchomieniu (nie po powrocie), bez „Ogranicz ruch” */
+    try { if (!sessionStorage.getItem('aiz.splash') && !matchMedia('(prefers-reduced-motion: reduce)').matches) { document.documentElement.classList.add('launch'); sessionStorage.setItem('aiz.splash', '1'); } } catch (e) { /* bez logo */ }</script>
+</head>
+<body>
+  <div id="splash" aria-hidden="true">
+    <svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="46" fill="none" stroke="#E4DCCB" stroke-width="9"/><circle class="sp-arc" cx="60" cy="60" r="46" fill="none" stroke="#1F4FA3" stroke-width="9" stroke-linecap="round" pathLength="1" transform="rotate(-90 60 60)"/><text class="sp-mark" x="60" y="78" text-anchor="middle">§</text></svg>
+    <div class="sp-name">Administracja<br>i zarządzanie</div>
+  </div>
+
+  <header id="nav" class="nav"></header>
+  <main id="main" class="main"></main>
+
+  <nav id="tabbar" class="tabbar" aria-label="Główne sekcje">
+    <button data-a="tab" data-tab="today" aria-label="Dziś">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M5.3 18.7l1.6-1.6M17.1 6.9l1.6-1.6"/></svg>
+      <span>Dziś</span>
+    </button>
+    <button data-a="tab" data-tab="subjects" aria-label="Przedmioty">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5c2.6-1.2 5.3-1.2 8 .6 2.7-1.8 5.4-1.8 8-.6v13c-2.6-1.2-5.3-1.2-8 .6-2.7-1.8-5.4-1.8-8-.6z"/><path d="M12 6.1v13"/></svg>
+      <span>Przedmioty</span>
+    </button>
+    <button data-a="tab" data-tab="settings" aria-label="Ustawienia">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.2" stroke-width="3.2" stroke-dasharray="3.2 3.24"/><circle cx="12" cy="12" r="6.3"/><circle cx="12" cy="12" r="2.4"/></svg>
+      <span>Ustawienia</span>
+    </button>
+  </nav>
+
+  <div id="bar" class="bar hidden"></div>
+  <div id="sheet-root"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <input type="file" id="file-input" accept=".json,application/json" hidden>
+
+  <script src="app.js"></script>
+</body>
+</html>
