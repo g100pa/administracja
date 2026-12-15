@@ -1,6 +1,11 @@
 # Dziennik: Przygotowanie do sesji (study-prep)
 _Najnowsze na górze. Format: `## RRRR-MM-DD — temat sesji` + 2–5 linii: co zrobiliśmy, co dalej._
 
+## 2026-12-15 — porządek: stary przedmiot rozdzielony na tematy
+- 42 pytania i 21 fiszek z „Notatki z claude.ai” przeniesione: 01–02 → 1.2, 03 → 6.2, 04 → 5.2, 05 → 8.2, test cząstkowy T1 → 1.1/1.2 (dalej „Z testu”). Id bez zmian (postęp na iPhonie zostaje), pole `moved_from`.
+- Usunięte 3 zdublowane fiszki (NPM, ponaglenie, podział terytorialny); stare pliki `administracja.json` usunięte (historia w git). Notatki `notes/from-claude-ai/` zostają jako tło.
+- Pakiet: 214 pytań, 97 fiszek, 8 przedmiotów. Dalej: Greg wgrywa 1.2.0 i wczytuje nowy pakiet.
+
 ## 2026-12-14 (po 17:15) — notka: zmiany w aplikacji poza rozmową
 - Zmiany w `app/app.css`, `app/app.js`, `app/sw.js` (aplikacja 1.1.0, lokalnie, czeka na wgranie) zrobione poza tą rozmową; wpisane w STATUS: pytania z testów Grega (`source: "test"`) pokazywane osobno („Z testu”). Ta sesja ich nie zmieniała.
 - Dalej bez zmian: wykład 1.0 w nowym czacie; wgranie `app/` przez Grega (`docs/deploy.md`).
