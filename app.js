@@ -2,7 +2,7 @@
 /* Administracja i zarządzanie — nauka do sesji na iPhonie (PWA, działa offline).
    Pytania (pakiet z iCloud) i postęp są tylko w tym telefonie (localStorage).
    Po każdej zmianie plików podbij VERSION albo BUILD — tu i w sw.js (inaczej iPhone zostanie na starych plikach). */
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const BUILD = 1;
 
 const K = { pack: 'aiz.pack', prog: 'aiz.progress', set: 'aiz.settings', run: 'aiz.run' };
@@ -25,7 +25,7 @@ prog.items = prog.items || {}; prog.days = prog.days || {}; prog.exams = prog.ex
 let settings = Object.assign({ examDate: '2027-01-15' }, load(K.set, {}));
 let run = load(K.run, null);
 const ui = { tab: 'today', stack: [], dir: null, open: {}, exam: { subject: null, n: 20, src: 'all' }, ignoreClickUntil: 0, timer: 0, popScroll: 0 };
-let Q = new Map(), C = new Map(), S = new Map();
+let Q = new Map(), C = new Map(), S = new Map(), N = new Map();
 
 /* ——— Daty ——— */
 const pad = (n) => String(n).padStart(2, '0');
@@ -48,8 +48,9 @@ const nc = (n) => `${n} ${plural(n, 'fiszka', 'fiszki', 'fiszek')}`;
 
 /* ——— Pakiet pytań ——— */
 function indexPack() {
-  Q = new Map(); C = new Map(); S = new Map();
+  Q = new Map(); C = new Map(); S = new Map(); N = new Map();
   if (!pack) return;
+  for (const n of pack.notes || []) N.set(n.subject + '|' + n.lesson, n);
   for (const s of pack.subjects) S.set(s.id, s);
   for (const q of pack.questions) Q.set(q.id, q);
   for (const c of pack.cards) C.set(c.id, c);
@@ -61,6 +62,7 @@ function validatePack(p) {
   p.questions = p.questions.filter((q) => q && q.id && q.q && sids.has(q.subject) && Array.isArray(q.options) && q.options.length >= 2
     && Array.isArray(q.correct) && q.correct.length && q.correct.every((i) => Number.isInteger(i) && i >= 0 && i < q.options.length));
   p.cards = (Array.isArray(p.cards) ? p.cards : []).filter((c) => c && c.id && c.front && c.back && sids.has(c.subject));
+  p.notes = (Array.isArray(p.notes) ? p.notes : []).filter((n) => n && n.lesson && typeof n.text === 'string' && n.text && sids.has(n.subject));
   if (!p.questions.length && !p.cards.length) throw new Error('Pakiet jest pusty');
   return p;
 }
@@ -311,9 +313,10 @@ function viewSubject(v) {
     const ls = stats(s.id, les);
     const ncards = pack.cards.filter((c) => c.subject === s.id && c.lesson === les).length;
     const nt = stats(s.id, les, 'test').n;
-    if (!ls.n && !ncards) continue;
+    const hasNote = N.has(s.id + '|' + les);
+    if (!ls.n && !ncards && !hasNote) continue;
     rows += `<button class="row" data-a="open-lesson" data-s="${esc(s.id)}" data-l="${esc(les)}"><span class="row-main"><span class="row-t">${esc(lessonLabel(les))}${lessonName(s.id, les) ? ' · ' + esc(lessonName(s.id, les)) : ''}</span>`
-      + `<span class="row-s">${nq(ls.n)}${nt && nt < ls.n ? ` (${nt} z testu)` : ''}${ncards ? ' · ' + nc(ncards) : ''} · opanowane ${ls.m}</span></span>${I.chev}</button>`;
+      + `<span class="row-s">${hasNote ? 'Notatka · ' : ''}${nq(ls.n)}${nt && nt < ls.n ? ` (${nt} z testu)` : ''}${ncards ? ' · ' + nc(ncards) : ''} · opanowane ${ls.m}</span></span>${I.chev}</button>`;
   }
   const html = `<h1 class="title-lg">${esc(s.name)}</h1><div style="height:12px"></div>`
     + `<div class="stat3"><div class="stat"><b class="num">${st.m}</b><span>opanowane</span></div><div class="stat"><b class="num">${st.due}</b><span>do powtórki</span></div><div class="stat"><b class="num">${st.fresh}</b><span>nowe</span></div></div>`
@@ -333,6 +336,8 @@ function viewLesson(v) {
   let html = `<h1 class="title-lg">${esc(lessonLabel(v.l))}</h1>${lessonName(v.s, v.l) ? `<p class="lede">${esc(lessonName(v.s, v.l))}</p>` : ''}`
     + `<div class="btn-row" style="margin:0 16px">${qs.length ? `<button class="btn btn-primary" data-a="learn" data-s="${esc(v.s)}" data-l="${esc(v.l)}">Ucz się · ${qs.length}</button>` : ''}`
     + `${cs.length ? `<button class="btn btn-tint" data-a="cards" data-s="${esc(v.s)}" data-l="${esc(v.l)}">Fiszki · ${cs.length}</button>` : ''}</div>`;
+  const note = N.get(v.s + '|' + v.l);
+  if (note) html += `<div class="sec-h">Notatka</div><article class="note">${mdLite(note.text)}</article>`;
   const groups = [['Pytania z testów', qs.filter(isTest)], ['Pytania z notatek', qs.filter((q) => !isTest(q))]];
   for (const [head, list] of groups) {
     if (!list.length) continue;
@@ -351,11 +356,29 @@ function viewLesson(v) {
 }
 const backBtn = (label) => `<button class="nav-btn" data-a="back" aria-label="Wstecz: ${esc(label)}">${I.back}<span>${esc(label)}</span></button>`;
 
+/* Notatka lekcji: akapity, listy (- , 1. ) i pogrubienia (**…**); „Zapamiętaj” wyróżnione */
+function mdLite(src) {
+  const inl = (t) => esc(t).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>');
+  let html = '', list = null;
+  const close = () => { if (list) { html += `</${list}>`; list = null; } };
+  for (const raw of String(src).split('\n')) {
+    const line = raw.trim();
+    let m;
+    if (!line) { close(); continue; }
+    if ((m = line.match(/^[-*] (.*)/))) { if (list !== 'ul') { close(); html += '<ul>'; list = 'ul'; } html += `<li>${inl(m[1])}</li>`; continue; }
+    if ((m = line.match(/^\d+\. (.*)/))) { if (list !== 'ol') { close(); html += '<ol>'; list = 'ol'; } html += `<li>${inl(m[1])}</li>`; continue; }
+    close();
+    html += `<p${/^\*\*Zapamiętaj/.test(line) ? ' class="keep"' : ''}>${inl(line)}</p>`;
+  }
+  close();
+  return html;
+}
+
 /* ——— Karta „Ustawienia” ——— */
 function renderSettings() {
   setNav({ title: 'Ustawienia' });
   const packRow = pack
-    ? `<div class="row">${ic(I.doc, COL.ink)}<span class="row-main"><span class="row-t">Pakiet</span><span class="row-s">${nq(pack.questions.length)} · ${nc(pack.cards.length)}${pack.built ? ` · z ${longDate(pack.built, false)}` : ''}</span></span></div>`
+    ? `<div class="row">${ic(I.doc, COL.ink)}<span class="row-main"><span class="row-t">Pakiet</span><span class="row-s">${nq(pack.questions.length)} · ${nc(pack.cards.length)}${pack.notes && pack.notes.length ? ` · ${pack.notes.length} ${plural(pack.notes.length, 'notatka', 'notatki', 'notatek')}` : ''}${pack.built ? ` · z ${longDate(pack.built, false)}` : ''}</span></span></div>`
     : `<div class="row">${ic(I.doc, COL.gray)}<span class="row-main"><span class="row-t">Brak pakietu</span></span></div>`;
   const html = '<h1 class="title-lg">Ustawienia</h1>'
     + `<div class="sec-h">Pytania</div><div class="group">${packRow}`
@@ -715,7 +738,7 @@ async function onFile(e) {
   } else if (data && data.format === 'aiz-backup' && data.progress && data.progress.items) {
     ui.pendingBackup = data;
     confirmSheet('Przywrócić postęp?', `Kopia z ${longDate(data.date || dayKey())}. Obecny postęp zostanie zastąpiony.`, 'Przywróć', 'restore-yes', false);
-  } else toast('Nieznany plik');
+  } else toast('Wybierz question-pack.json z folderu pack');
 }
 function exportBackup() {
   const name = `aiz-postep-${dayKey()}.json`;

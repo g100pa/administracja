@@ -176,6 +176,12 @@ input[type="date"].row-date {
 .browse li::before { content: ""; position: absolute; left: 4px; top: 9px; width: 9px; height: 9px; border-radius: 50%; border: 1.5px solid var(--ink3); }
 .browse li.c::before { background: var(--ok); border-color: var(--ok); }
 .browse .ex { font-size: 14px; color: var(--ink2); margin-top: 8px; padding-top: 8px; border-top: 0.5px solid var(--sep); }
+.note { margin: 0 16px 12px; background: var(--card); border-radius: 14px; padding: 16px 18px 6px; box-shadow: var(--shadow); font-size: 16px; line-height: 1.5; }
+.note p { margin: 0 0 10px; }
+.note b { font-weight: 600; }
+.note ul, .note ol { margin: 0 0 10px; padding-left: 20px; }
+.note li { margin: 0 0 4px; }
+.note p.keep { background: var(--accent-soft); border-radius: 10px; padding: 10px 12px; margin: 4px -4px 10px; }
 
 /* ——— Sesja: pytanie ——— */
 .run-head { display: flex; align-items: center; gap: 12px; width: 100%; padding: 0 4px; }

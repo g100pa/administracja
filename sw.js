@@ -1,7 +1,7 @@
 // Administracja i zarządzanie — service worker: trzyma pliki aplikacji w pamięci telefonu, żeby działała offline.
 // Po każdej zmianie plików aplikacji podbij VERSION albo BUILD (tu i w app.js) — inaczej iPhone nie pobierze nowej wersji.
 'use strict';
-const VERSION = '1.1.0';
+const VERSION = '1.2.0';
 const BUILD = 1;
 const CACHE = 'aiz-' + VERSION + '-' + BUILD;
 const FILES = [
